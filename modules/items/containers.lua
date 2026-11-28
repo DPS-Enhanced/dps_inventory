@@ -59,4 +59,23 @@ setContainerProperties('pizzabox', {
 	whitelist = { 'pizza' }
 })
 
+-- DPS: hand-carried bags. 'backpack' and 'backpack2' are NOT here any more: they are worn
+-- backpacks now (see their `backpack = {...}` entry in data/items_legacy.lua). A bag named in
+-- both places would be defined twice. Bags cannot go inside bags.
+local dpsBags = { 'backpack', 'backpack2', 'briefcase', 'paramedicbag' }
+
+setContainerProperties('briefcase', {
+	slots = 8,
+	maxWeight = 10000,
+	blacklist = dpsBags
+})
+
+setContainerProperties('paramedicbag', {
+	slots = 20,
+	maxWeight = 30000,
+	whitelist = { 'bandage', 'oxy', 'firstaid', 'ifaks', 'burncream', 'defib', 'medikit', 'morphine_15mg', 'morphine_30mg',
+		'sedative', 'stretcher', 'suturekit', 'wheelchair', 'crutch', 'defibrillator', 'medkit', 'firstaidkit', 'painkillers',
+		'ifak', 'suture', 'splint', 'medbag', 'bloodtest_kit', 'antibiotics' }
+})
+
 return containers
