@@ -2,17 +2,18 @@
 
 # DPS Inventory
 
-The inventory used on the DelPerroSands FiveM server.
+The inventory for DPS Enhanced: Qbox servers on FiveM for GTAV Enhanced.
 
 It is [ox_inventory](https://github.com/overextended/ox_inventory) by Overextended, with the
 [Lime Scripts rework](https://github.com/Squidward97/ox_inventory-Lime-Scripts-Rework) on top
 (equipment slots, backpacks, armour plates, 3D item inspection, a shop cart and a redesigned
 screen), plus a sixth theme in the DelPerroSands colours and a self status panel that shows
-your own health on the inventory screen.
+your own health and injuries on the inventory screen.
 
 **Based on:** ox_inventory 2.48.1 and the Lime Scripts rework as of 30 October 2026.
 
-**Status:** running on DelPerroSands since 12 November 2026.
+**Status:** running on the DPS Enhanced test server since 28 November 2026. Tested in game: the
+screen, moving items, worn bags, vests and shops. Not yet tried on Enhanced: 3D weapon inspection.
 
 > The resource folder must be named `ox_inventory`. Other resources call it by that name
 > (`exports.ox_inventory`, its events, its image path). `DPS Inventory` is the name of this
@@ -55,7 +56,7 @@ From the Lime Scripts rework:
 
 - **Equipment slots**: a middle panel round a body figure for a backpack, phone, radio, armour
   and free utility slots, plus a quick-slot row on keys 1 to 5.
-- **Backpacks**: a worn bag has its own panel, shows on the character and keeps its own contents.
+- **Backpacks**: a worn bag has its own panel and keeps its own contents.
 - **Armour plates**: wear a vest, insert plates, plates wear down as you take damage.
 - **3D inspection**: look a weapon or any item over in 3D and fit attachments from there.
 - **Shop cart**: add to a cart and pay once, by cash or bank card.
@@ -69,6 +70,9 @@ From DelPerroSands:
 - **A self status panel**: under the body figure, meters for health, armour, food, water and
   stress, and a short list of what is wrong with you. Injured limbs light up on the figure and
   name the injury when you point at them. See "The status panel" below.
+- **The DPS item list**: `data/items.lua` loads the city's items from two files and decides for
+  each one whether it is kept, held back or dropped. An item whose script is not installed is
+  held back by itself.
 - **Old bags keep their contents**: when you turn a stock container item into a worn backpack,
   bags players already own carry their contents over the first time they are seen.
 - **Two tools** in `tools/`: one sorts an item list into categories and rarities, one shrinks
@@ -88,14 +92,17 @@ Kept short on purpose, so updates stay easy. Every change is one of these:
 | `web/src/utils/uistyle.ts` | Adds `delperro` to the theme list. |
 | `web/src/components/inventory/InventoryChrome.tsx` | Adds the theme to the settings menu. |
 | `client.lua` | Adds `delperro` to the themes a player may save. Starts and stops the status panel with the inventory. |
-| `modules/status/client.lua` | New. Gathers the player's condition and sends it to the screen. |
+| `modules/status/client.lua` | New. Gathers the player's condition and sends it to the screen. Reads injuries from `dps_core`. |
 | `web/src/components/inventory/PlayerStatus.tsx` | New. The status panel. |
 | `web/src/components/inventory/PlayerUtility.tsx` | Puts the status panel under the body figure. |
 | `web/src/components/utils/BodySvg.tsx` | The figure reads the status message and names injuries in its tooltip. |
 | `web/src/index.scss`, `web/src/styles/outline.scss` | Styles for the status panel. |
 | `modules/items/server.lua` | A bag that was a stock container keeps its contents when it becomes a backpack. |
+| `modules/items/containers.lua` | Adds the briefcase and the paramedic bag as hand-carried bags. |
+| `data/items.lua`, `data/items_dps.lua`, `data/items_legacy.lua` | The DPS item list and its rules. |
+| `data/animations.lua` | Eating, drinking and smoking presets for items. |
 | `tools/categorise.py`, `tools/shrink_images.py` | New. Item list and picture tools. |
-| `setup/delperrosands.example.cfg` | New. The settings DelPerroSands runs with. |
+| `setup/delperrosands.example.cfg` | New. An example of the settings. |
 | `init.lua` | The default theme is `delperro`. |
 | `locales/en.json` | Strings for the theme and the status panel. |
 | `fxmanifest.lua` | Version, repository link and description. |
@@ -104,15 +111,18 @@ Kept short on purpose, so updates stay easy. Every change is one of these:
 
 ## Requirements
 
-- FXServer artifact 6116 or newer, OneSync on.
+- A FiveM for GTAV Enhanced server, with OneSync on.
 - [oxmysql](https://github.com/overextended/oxmysql) and [ox_lib](https://github.com/overextended/ox_lib).
-- A supported framework: ox_core, ESX, Qbox (`qbx_core`) or ND Core.
+- Qbox (`qbx_core`). The stock ox_inventory bridges for ox_core, ESX and ND Core are still in
+  the code and untouched, but only Qbox is used and tested here.
 - To build the screen: Node.js 20.19 or newer with npm, or Bun.
 
 ## Install
 
 1. Put this repository in your resources folder, in a folder named `ox_inventory`.
-2. Build the screen. The built files are not kept in the repository.
+2. Build the screen **on your own PC, before the folder goes on the server**. The built files
+   are not kept in the repository, and an Enhanced server cannot build them when it starts.
+   Without them the inventory is a blank screen.
 
    ```sh
    cd web
@@ -122,9 +132,8 @@ Kept short on purpose, so updates stay easy. Every change is one of these:
 
    `--legacy-peer-deps` is needed with npm because one dependency has not yet declared
    support for React 19. Bun does not need it.
-3. Carry your own server data into `data/`: `items.lua`, `weapons.lua`, `shops.lua`,
-   `stashes.lua`, `vehicles.lua`, `crafting.lua`. The files in this repository are the
-   upstream examples.
+3. Check `data/`. `items.lua` loads the DPS item list. `weapons.lua`, `shops.lua`,
+   `stashes.lua`, `vehicles.lua` and `crafting.lua` are the upstream examples: put your own in.
 4. Add the convars you want to your `ox.cfg`. See below.
 5. Start it after your framework, `oxmysql` and `ox_lib`:
 
@@ -153,6 +162,9 @@ setr inventory:uisound 0.5
 setr inventory:backpackcarryweight 60
 setr inventory:backpackstorageweight 30
 
+# Draw a worn bag and vest on the character. {} leaves the character's clothing alone.
+setr inventory:utilityclothing {}
+
 # Armour plates. Set to {} to turn them off.
 setr inventory:armourplates { "item": "armour_plate", "armourPerPlate": 50, "maxPlates": 2, "actionTime": 1500 }
 
@@ -168,9 +180,9 @@ setr inventory:statusrefresh 1000
 A complete working example, with a slot layout for phone, ID and keys, radio and vest, is in
 [setup/delperrosands.example.cfg](./setup/delperrosands.example.cfg).
 
-## Moving a live server onto it
+## Moving a server onto it
 
-This is the order used on DelPerroSands. Stock ox_inventory was running before.
+For a server that runs stock ox_inventory today.
 
 1. Copy the running `ox_inventory` folder somewhere safe. Dump the `ox_inventory` table and your
    framework's player table, which holds each player's items.
@@ -184,7 +196,8 @@ This is the order used on DelPerroSands. Stock ox_inventory was running before.
 7. Check that `modules/status/client.lua` and `web/build/` are in the folder you swapped in. A
    copy command that skips files named `client.lua` will leave the status panel out, and the
    inventory then fails to load for players without any server error.
-8. Tell your players: keys 1 to 5 now use the quick slots, and a vest is worn, not used.
+8. Tell your players: keys 1 to 5 now use the quick slots, and a vest is worn, not used. A vest
+   with no plates in it gives no armour.
 
 To go back: stop the server, restore the folder, restore the two tables, start the server.
 
@@ -194,10 +207,18 @@ Open the inventory and the equipment panel shows your own condition under the bo
 
 | Shown | Where it comes from |
 |---|---|
-| Health, armour, air (under water) | The game itself. Works on any framework. |
+| Health, armour, air (under water) | The game itself. |
 | Food, water, stress | The player statebags `hunger`, `thirst` and `stress`, as qbx_core sets them. A meter is left out if its value does not exist. |
-| Injuries per limb, bleeding, dazed, critically hurt, unconscious | wasabi_ambulance, through its client events and the `wasabi:deathState` statebag. Left out if it is not running. |
+| Hurt body parts, bleeding, critically hurt, unconscious | [dps_core](https://github.com/DPS-Enhanced/dps_core), through its injuries service. Left out if it is not running. |
 | Anything else | Other resources, through the export below. |
+
+The inventory never names a medical script. It asks `dps_core`, and `dps_core` asks whichever
+medical script is underneath. Today that is
+[dps_medical](https://github.com/DPS-Enhanced/dps_medical).
+
+Fifteen body parts can be hurt, and each is listed by name with how bad it is, for example
+"Left hand: painful". The body figure has six parts, and each shows the worst injury in its
+area, so a hurt hand lights the arm.
 
 A meter turns amber under half and red under a quarter. Stress is read the other way round.
 The panel only updates while the inventory is open.
@@ -219,7 +240,7 @@ cleared when the resource stops. Send only what the player's character would kno
 
 ## Categories and rarity
 
-The filter buttons and the rarity colours read two optional fields on an item in `data/items.lua`:
+The filter buttons and the rarity colours read two optional fields on an item:
 
 ```lua
 ['lockpick'] = {
@@ -230,28 +251,32 @@ The filter buttons and the rarity colours read two optional fields on an item in
 ```
 
 Weapons, ammo and attachments are filed under weapons without a `category`. To sort a large list
-in one go, run `python3 tools/categorise.py data/items.lua`. It works from item names and from
+in one go, run `python3 tools/categorise.py` on your item file. It works from item names and from
 food and drink effects, only fills in items that have neither field, and prints what it did.
 Check the result: it is a first pass, not a judgement. Keep a copy of the file first.
 
 ## Item pictures
 
 The screen never draws an item picture larger than 256 px. `python3 tools/shrink_images.py
-web/images` resizes anything bigger and leaves the rest alone. It needs Pillow. On DelPerroSands
-it took the folder from 169 MB to 89 MB, which every player downloads.
+web/images` resizes anything bigger and leaves the rest alone. It needs Pillow. Every player
+downloads the pictures folder, so smaller is better.
 
-## Moving existing bags to backpacks
+## Bags
 
-If your server already has bag items that are stock ox_inventory containers, you can make them
-worn backpacks without emptying them:
+Two kinds of bag, and an item is one or the other.
 
-1. Give the item a `backpack = { slots = ..., maxWeight = ... }` table in `data/items.lua`.
-2. Remove its entry from `modules/items/containers.lua`.
-3. Add its name to the backpack slot's `items` list in `inventory:utilityslots`.
+- **A worn backpack** goes in the backpack slot and opens as its own panel. It has a
+  `backpack = { slots = ..., maxWeight = ... }` table on the item, and its name is in the backpack
+  slot's `items` list in `inventory:utilityslots`.
+- **A hand-carried bag** is a stock ox_inventory container, listed in
+  `modules/items/containers.lua`. It can limit what goes inside: the paramedic bag takes medical
+  items only.
 
+To turn an existing container into a worn backpack without emptying it: give the item a
+`backpack` table, remove its entry from `containers.lua`, and add its name to the backpack slot.
 The first time the server sees an old bag, its old container id becomes the bag's serial and its
-saved contents are renamed to match. A container whitelist does not carry over: backpacks have
-none. Keep an item as a container if it needs one.
+saved contents are renamed to match. A container's item limits do not carry over: backpacks have
+none. Keep an item as a container if it needs them.
 
 ## The DelPerroSands theme
 
@@ -267,108 +292,38 @@ The colours are at the top of `web/src/styles/delperro.scss`:
 To change the look, edit that file and build again. To preview a theme in a browser without the
 game, run `npm start` in `web/` and open the page with `?uistyle=delperro`.
 
-## On its own, and with other scripts
-
-**On its own.** With only a framework, `ox_lib` and `oxmysql`, you get the whole inventory:
-equipment slots, backpacks, armour plates, quick slots, the shop cart, 3D inspection and the
-themes. The status panel shows health, armour and air on any framework, and food, water and
-stress on Qbox. Nothing else needs to be bought or installed.
-
-**With a paid ambulance script.** With wasabi_ambulance running, the status panel becomes a
-medical read-out. A gunshot to the leg turns that leg red on the body figure and the list says
-"Left leg: gunshot". Bleeding shows as light, moderate or heavy. A player knows why they are
-limping and what to tell the medic, without a command or a second HUD. The inventory only reads
-what the ambulance script already announces. It changes nothing in it, so updates to the paid
-script do not break anything here.
-
-**With dps-medical on top.** Illness joins injury. A player with flu sees "Fever" and "Cough" on
-the same panel, and "Diagnosed: Flu" once a medic has confirmed it. Only what the character would
-know is shown, so the medic still has a job to do.
-
-**With a paid police script.** Vests and plates give officers a real loadout step. The armoury
-sells plates, the vest is worn in its own slot, and plates wear down under fire.
-
-**With your own scripts.** Any resource can add a line to the status panel with one export:
-drunk, hungover, radiation, a broken tool, a wanted level. See "The status panel".
-
 ## Works with
 
 | Resource | How |
 |---|---|
 | Anything written for ox_inventory | Unchanged. Same resource name, exports, events and hooks. |
-| ox_core, ESX, Qbox, ND Core | The stock ox_inventory bridges, untouched. |
 | qbx_core | Food, water and stress meters, read from its player statebags. |
-| wasabi_ambulance | Limb injuries, bleeding, dazed, critically hurt and unconscious, read from its client events and the `wasabi:deathState` statebag. Nothing is written back. |
-| [dps-medical](https://github.com/DaemonAlex/dps-medical) | Adds symptoms and diagnoses to the status panel through `setStatusLines`. |
-| dps-bags | Shows the worn bag on the character's back. Set `inventory:utilityclothing {}` so the two do not both dress the character. |
+| [dps_core](https://github.com/DPS-Enhanced/dps_core) | Injuries, bleeding and the downed state on the status panel. |
 | Any other resource | Add lines to the status panel with the `setStatusLines` export. See "The status panel". |
 
-Not compatible: scripts written for qs-inventory, qb-inventory or another inventory, unless they
-also support ox_inventory.
+Not compatible: scripts written for another inventory, unless they also support ox_inventory.
+
+## The other DPS Enhanced resources
+
+Each one is its own repository in the [DPS-Enhanced](https://github.com/DPS-Enhanced)
+organisation.
+
+| Resource | What it does |
+|---|---|
+| [dps_core](https://github.com/DPS-Enhanced/dps_core) | One set of calls for dispatch, vehicle keys, items, fuel and injuries, so a resource never names the script underneath |
+| [dps_medical](https://github.com/DPS-Enhanced/dps_medical) | Health, injuries, bleeding, last stand with crawling, and death |
+| [dps_police](https://github.com/DPS-Enhanced/dps_police) | Police for every law enforcement job: duty, cuffs, evidence, fines, impound, jail |
+| [dps_comms](https://github.com/DPS-Enhanced/dps_comms) | Voice chat on the Enhanced voice system: talking distance, radio, phone calls |
+| [dps_jobs](https://github.com/DPS-Enhanced/dps_jobs) | The DPS job list: police, medical, fire and justice, with ranks and pay |
+| [dps_welcome](https://github.com/DPS-Enhanced/dps_welcome) | Loading screen with video or pictures, and a spawn screen |
+| [dps_lib](https://github.com/DPS-Enhanced/dps_lib) | The DPS look and a few helpers the other resources share |
+
+The plan for this inventory is in
+[docs/inventory-plan.md](https://github.com/DPS-Enhanced/dps-enhanced/blob/main/docs/inventory-plan.md).
 
 ## Author
 
 Made by [DaemonAlex](https://github.com/DaemonAlex) for DelPerroSands.
-
-## Other DPS scripts
-
-All of these are made for DelPerroSands and run together on one Qbox server. Each one works on
-its own. The ones marked "pairs with" do more when both are running.
-
-| Script | What it does |
-|---|---|
-| [dps-medical](https://github.com/DaemonAlex/dps-medical) | Patient records, illness and diagnostic tests. A companion to wasabi_ambulance. Pairs with dps-inventory: symptoms and diagnoses show on the status panel. |
-| [dps-insurance](https://github.com/DaemonAlex/dps-insurance) | Ties m-Insurance into the MDT, impound, hospital and medical chart, and raises premiums for incidents other scripts report. Pairs with dps-medical and dps-fuel. |
-| [dps-studio](https://github.com/DaemonAlex/dps-studio) | Build rooms, doors and portals in game from one panel (`/studio`), with owners and managers so staff do not have to support them. |
-| [dps-shops](https://github.com/DaemonAlex/dps-shops) | Shop clerks who greet, react to robberies, talk back through dps-ainpcs and remember trouble, plus player-owned stores with delivery runs. Pairs with dps-ainpcs. |
-| [dps-fleet](https://github.com/DaemonAlex/dps-fleet) | Vehicle browser and workshop on one panel: extras, liveries and mods for emergency vehicles. |
-| [dps-parking](https://github.com/DaemonAlex/dps-parking) | Parking with valet, impound, violations and reserved spots. |
-| [dps-vehiclepersistence](https://github.com/DaemonAlex/dps-vehiclepersistence) | Vehicles stay where they were parked. Pairs with dps-parking. |
-| [dps-towjob](https://github.com/DaemonAlex/dps-towjob) | Queue-based tow job with jg-mechanic integration. |
-| [dps-services](https://github.com/DaemonAlex/dps-services) | Request a tow and follow it live on the lb-phone and lb-tablet. Pairs with dps-towjob. |
-| [dps-autoshops](https://github.com/DaemonAlex/dps-autoshops) | Self-service repair shops when no mechanic is on duty. |
-| [dps-cityworker](https://github.com/DaemonAlex/dps-cityworker) | City infrastructure job and career. |
-| [dps-ainpcs](https://github.com/DaemonAlex/dps-ainpcs) | NPCs you can talk to, with trust, quests and intel. Other scripts can make their own NPCs talk (dps-shops clerks). |
-| [dps-badpeds](https://github.com/DaemonAlex/dps-badpeds) | Police interaction with NPCs: stops, arrests, intel and jail records. |
-| [dps-gangwars](https://github.com/DaemonAlex/dps-gangwars) | Ambient gang NPCs, territory population and war reinforcements. |
-| [dps-rotations](https://github.com/DaemonAlex/dps-rotations) | Moves dealers, harvests and other spots on a fixed schedule. |
-| [dps-trains](https://github.com/DaemonAlex/dps-trains) | The train system. Pairs with dps-trains-stock, dps-traintools and dps-transitapp. |
-| [dps-transitapp](https://github.com/DaemonAlex/dps-transitapp) | Live train arrival boards on the lb-phone. |
-| [dps-faceplant](https://github.com/DaemonAlex/dps-faceplant) | City help, reports and staff tools on the lb-phone and lb-tablet. |
-| [dps-chat](https://github.com/DaemonAlex/dps-chat) | A command box for voice-only servers. No chat feed. |
-| [dps-filmmode](https://github.com/DaemonAlex/dps-filmmode) | One key hides every HUD layer and gives a smooth free camera for recording. |
-| [dps-fuel](https://github.com/DaemonAlex/dps-fuel) | Gas station drive-offs for the ox_fuel nozzle: ripped hose, pump fire, station camera and a police call, by odds. Pairs with dps-insurance. |
-| [dps-voice](https://github.com/DaemonAlex/dps-voice) | Spoken lines for NPCs, station announcements, dispatch and shops, from local voice models first. Pairs with dps-ainpcs. |
-| [dps-bags](https://github.com/DaemonAlex/dps-bags) | Real bags for ox_inventory: the bag you carry shows on your character. |
-| [dps-items](https://github.com/DaemonAlex/dps-items) | Item rules for ox_inventory: locked items, glovebox seats and an exploit watch. |
-| [dps-furniture](https://github.com/DaemonAlex/dps-furniture) | Puts streamed furniture packs into the qs-housing furniture shop. |
-| [dps-shellbrowser](https://github.com/DaemonAlex/dps-shellbrowser) | Staff tool to look at every qs-housing shell and set its door. |
-| [dps-signs](https://github.com/DaemonAlex/dps-signs) | Rotates city messages across the SmartSigns road boards. |
-| [dps-stationclear](https://github.com/DaemonAlex/dps-stationclear) | Hides map props that are in the way and keeps stray game peds off chosen spots. |
-| [dps-citymap](https://github.com/DaemonAlex/dps-citymap) | A ready-made map of the whole city, cut into tiles for in-game screens. |
-| [dps-cayo](https://github.com/DaemonAlex/dps-cayo) | Switches on the game's own Cayo Perico island, and nothing else. |
-| [dps-aviation](https://github.com/DaemonAlex/dps-aviation) | Flight behaviour: aircraft idle instead of cutting out, sane taxi speed, a real start sequence. |
-| [dps-airlines](https://github.com/DaemonAlex/dps-airlines) | Airlines job: passenger flights, cargo, charters, flight school and maintenance. |
-| [dps-traintools](https://github.com/DaemonAlex/dps-traintools) | Rider tools for trains: board, sit, get off at a stop, ambient passengers. Pairs with dps-trains. |
-| [dps-trains-stock](https://github.com/DaemonAlex/dps-trains-stock) | Train models and carriage sets for the train system. No scripts. Pairs with dps-trains. |
-| [dps-traintracks](https://github.com/DaemonAlex/dps-traintracks) | Extra train track data. No scripts. Pairs with dps-trains. |
-| [dps-crossings](https://github.com/DaemonAlex/dps-crossings) | Level crossings that close when a train comes. Pairs with dps-trains. |
-| [dps-transit](https://github.com/DaemonAlex/dps-transit) | Passenger rail planning and scheduling (older system; dps-trains runs today). |
-| [dps-maritime](https://github.com/DaemonAlex/dps-maritime) | Dock work and boat deliveries with progression. |
-| [dps-maritime-maps](https://github.com/DaemonAlex/dps-maritime-maps) | Map files for the Jetsam docks, the map half of dps-maritime. |
-| [dps-proracing](https://github.com/DaemonAlex/dps-proracing) | Circuit racing with lobbies, an AI practice grid and lap times. |
-| [dps-carmenu](https://github.com/DaemonAlex/dps-carmenu) | Staff vehicle browser and spawner over the live Qbox vehicle list. |
-| [dps-clothingbrowser](https://github.com/DaemonAlex/dps-clothingbrowser) | Staff tool to browse, identify and export clothing and uniforms. |
-| [dps-lootpeds](https://github.com/DaemonAlex/dps-lootpeds) | Loot dead NPCs, with loot tables per model. |
-| [dps-hookers](https://github.com/DaemonAlex/dps-hookers) | Adults-only RP (18+), adapted from MH Hookers by MaDHouSe. |
-| [dps-weatherbridge](https://github.com/DaemonAlex/dps-weatherbridge) | Lets qb-weathersync and Renewed-Weathersync scripts work with night_natural_disasters. |
-| [dps-fixes](https://github.com/DaemonAlex/dps-fixes) | Small server fixes kept in one resource. |
-| [dps-bucketfix](https://github.com/DaemonAlex/dps-bucketfix) | Puts players back in the main world after spawning. |
-| [dps-unfocus](https://github.com/DaemonAlex/dps-unfocus) | One key that frees a player stuck in a menu. |
-| [dps-welcomecam](https://github.com/DaemonAlex/dps-welcomecam) | Aims the first camera a new player sees. |
-| [dps-handlingdump](https://github.com/DaemonAlex/dps-handlingdump) | Developer tool: saves the stock handling of every vanilla vehicle. |
-| [dps-weaponsounds](https://github.com/DaemonAlex/dps-weaponsounds) | Custom weapon sounds (planning; no code yet). |
-| [dps-events](https://github.com/DaemonAlex/dps-events) | Playtime reward events (planning; no code yet). |
 
 ## Updating
 
@@ -384,10 +339,9 @@ There are two things to keep up with: ox_inventory itself, and the Lime Scripts 
 
 ## Support
 
-This is one server's inventory, shared in the open because the licence asks for that and because
-it may save someone else the work. It comes with no support. For help with ox_inventory itself,
-use the Overextended documentation. Please do not ask the ox_inventory or Lime Scripts authors
-about changes made here.
+This is shared in the open because the licence asks for that and because it may save someone
+else the work. It comes with no support. For help with ox_inventory itself, use the Overextended
+documentation. Please do not ask the ox_inventory or Lime Scripts authors about changes made here.
 
 ## Licence
 
