@@ -3,7 +3,9 @@
 -- meters, injuries drawn on the body figure, and a short list of what is wrong.
 --
 -- Built in: health, armour and oxygen (natives); hunger, thirst and stress (player statebags, as
--- set by qbx_core); limb injuries, bleeding and the death state from wasabi_ambulance, if it runs.
+-- set by qbx_core); limb injuries, bleeding and the downed state from dps_core's injuries service,
+-- if dps_core runs. dps_core asks whichever medical script is underneath, so this file never
+-- names one.
 -- Anything else comes from other resources through the `setStatusLines` export (see README.md).
 
 if not lib then return end
@@ -13,15 +15,33 @@ local enabled = GetConvarInt('inventory:statuspanel', 1) == 1
 local refresh = math.max(250, GetConvarInt('inventory:statusrefresh', 1000))
 
 local open = false
-local limbs = {}
-local effects = {}
+---@type { state: string, bleed: integer, parts: table<string, integer>, count: integer }?
+local medical
 ---@type table<string, { label: string, severity?: number }[]>
 local provided = {}
 
--- wasabi_ambulance limb order, and the part of the body figure each one lights up
-local PARTS = { 'HEAD', 'UPPER_BODY', 'LARM', 'RARM', 'LLEG', 'RLEG' }
-local PART_LOCALE = { 'status_head', 'status_body', 'status_left_arm', 'status_right_arm', 'status_left_leg', 'status_right_leg' }
-local SERIOUS = { gunshot = true, brokenbone = true, burn = true }
+-- Every body part the injuries service can report, in the order they are listed on screen:
+-- { its name, the part of the body figure it lights up, the fallback label }
+local PARTS = {
+	{ 'HEAD', 'HEAD', 'Head' },
+	{ 'NECK', 'HEAD', 'Neck' },
+	{ 'UPPER_BODY', 'UPPER_BODY', 'Chest' },
+	{ 'SPINE', 'UPPER_BODY', 'Back' },
+	{ 'LOWER_BODY', 'UPPER_BODY', 'Stomach' },
+	{ 'LARM', 'LARM', 'Left arm' },
+	{ 'LHAND', 'LARM', 'Left hand' },
+	{ 'LFINGER', 'LARM', 'Left fingers' },
+	{ 'RARM', 'RARM', 'Right arm' },
+	{ 'RHAND', 'RARM', 'Right hand' },
+	{ 'RFINGER', 'RARM', 'Right fingers' },
+	{ 'LLEG', 'LLEG', 'Left leg' },
+	{ 'LFOOT', 'LLEG', 'Left foot' },
+	{ 'RLEG', 'RLEG', 'Right leg' },
+	{ 'RFOOT', 'RLEG', 'Right foot' },
+}
+
+-- How bad a part is, 1 to 4
+local HURT = { 'sore', 'painful', 'very painful', 'severe' }
 
 local function clamp(value)
 	return math.max(0, math.min(100, math.floor(value + 0.5)))
@@ -32,41 +52,49 @@ local function text(key, fallback)
 	return (value and value ~= key) and value or fallback
 end
 
-local function injuryName(kind)
-	return text(('status_injury_%s'):format(kind), kind)
+---Asks dps_core what is wrong with this player. Leaves `medical` nil when dps_core is not
+---running or has no medical script behind it: the panel then shows vitals only.
+local function askMedical()
+	medical = nil
+
+	if GetResourceState('dps_core') ~= 'started' then return end
+
+	local ok, data = pcall(function()
+		return exports.dps_core:GetInjuries()
+	end)
+
+	if ok and type(data) == 'table' and type(data.parts) == 'table' then medical = data end
 end
 
+---Turns the hurt body parts into what the screen draws: one entry per part of the body figure
+---(the worst injury there sets its colour), and one line of text per hurt body part.
 ---@return table<string, { severity: number, label: string }>, { label: string, severity: number }[]
 local function readLimbs()
 	local injuries, lines = {}, {}
+	local parts = medical and medical.parts
+
+	if not parts then return injuries, lines end
 
 	for i = 1, #PARTS do
-		local limb = limbs[i]
-		local list = type(limb) == 'table' and limb.injuries
+		local name, figure, fallback = PARTS[i][1], PARTS[i][2], PARTS[i][3]
+		local severity = tonumber(parts[name])
 
-		if type(list) == 'table' then
-			local total, serious, names = 0, false, {}
+		if severity and severity >= 1 then
+			severity = math.min(4, math.floor(severity))
 
-			for kind, count in pairs(list) do
-				count = tonumber(count) or 0
+			local partLabel = text(('status_part_%s'):format(name:lower()), fallback)
+			local hurtLabel = text(('status_hurt_%d'):format(severity), HURT[severity])
+			local line = ('%s: %s'):format(partLabel, hurtLabel)
+			local drawn = injuries[figure]
 
-				if count > 0 then
-					total += count
-					serious = serious or SERIOUS[kind] or false
-					names[#names + 1] = count > 1 and ('%s x%d'):format(injuryName(kind), count) or injuryName(kind)
-				end
+			if not drawn then
+				injuries[figure] = { severity = severity, label = line }
+			else
+				drawn.label = ('%s, %s'):format(drawn.label, line)
+				if severity > drawn.severity then drawn.severity = severity end
 			end
 
-			if total > 0 then
-				local severity = total >= 7 and 4 or total >= 4 and 3 or total >= 2 and 2 or 1
-				if serious and severity < 3 then severity = 3 end
-
-				table.sort(names)
-
-				local label = table.concat(names, ', ')
-				injuries[PARTS[i]] = { severity = severity, label = label }
-				lines[#lines + 1] = { label = ('%s: %s'):format(text(PART_LOCALE[i], PARTS[i]), label), severity = severity }
-			end
+			lines[#lines + 1] = { label = line, severity = severity }
 		end
 	end
 
@@ -104,26 +132,23 @@ local function build()
 	local injuries, limbLines = readLimbs()
 	local lines = {}
 
-	local death = state['wasabi:deathState']
+	local condition = medical and medical.state
 
-	if death == 2 or (death == nil and (state.dead or state.isDead)) then
+	if condition == 'dead' or (condition == nil and (state.dead or state.isDead)) then
 		lines[#lines + 1] = { label = text('status_dead', 'Unconscious'), severity = 4 }
-	elseif death == 1 then
+	elseif condition == 'laststand' then
 		lines[#lines + 1] = { label = text('status_laststand', 'Critically hurt'), severity = 4 }
 	end
 
-	local bleed = tonumber(effects.bleed) or 0
+	-- the injuries service reports bleeding as 0 (none) to 4 (heavy)
+	local bleed = medical and tonumber(medical.bleed) or 0
 
-	if bleed >= 66 then
+	if bleed >= 3 then
 		lines[#lines + 1] = { label = text('status_bleed_heavy', 'Bleeding heavily'), severity = 4 }
-	elseif bleed >= 33 then
+	elseif bleed == 2 then
 		lines[#lines + 1] = { label = text('status_bleed_moderate', 'Bleeding'), severity = 3 }
-	elseif bleed >= 1 then
+	elseif bleed == 1 then
 		lines[#lines + 1] = { label = text('status_bleed_light', 'Bleeding lightly'), severity = 2 }
-	end
-
-	if (tonumber(effects.stun) or 0) > 0 then
-		lines[#lines + 1] = { label = text('status_stunned', 'Dazed'), severity = 2 }
 	end
 
 	for i = 1, #limbLines do lines[#lines + 1] = limbLines[i] end
@@ -143,6 +168,7 @@ function Status.open()
 	if not enabled or open then return end
 
 	open = true
+	askMedical()
 
 	-- other resources answer this with exports.ox_inventory:setStatusLines(...)
 	TriggerEvent('ox_inventory:statusOpened')
@@ -159,20 +185,12 @@ function Status.close()
 	open = false
 end
 
-AddEventHandler('wasabi_ambulance:Client:Listeners:OnInjuryUpdate', function(data)
-	limbs = type(data) == 'table' and data or {}
-	push()
-end)
+-- dps_core fires this whenever this player's injuries, bleeding or downed state change, so the
+-- panel updates at once while it is open.
+AddEventHandler('dps_core:injuriesChanged', function(data)
+	if type(data) ~= 'table' or type(data.parts) ~= 'table' then return end
 
-AddEventHandler('wasabi_ambulance:Client:Listeners:OnStatusChange', function(kind, amount)
-	if type(kind) ~= 'string' then return end
-
-	effects[kind] = amount
-	push()
-end)
-
-AddEventHandler('wasabi_ambulance:Client:OnRevive', function()
-	limbs, effects = {}, {}
+	medical = data
 	push()
 end)
 
