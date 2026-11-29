@@ -5,8 +5,8 @@ game 'gta5'
 name 'ox_inventory'
 author 'Overextended'
 version '2.48.1'
-repository 'https://github.com/DaemonAlex/dps-inventory'
-description 'DPS Inventory: ox_inventory (Overextended) with the Lime Scripts rework and the DelPerroSands theme'
+repository 'https://github.com/DPS-Enhanced/dps_inventory'
+description 'DPS Inventory for FiveM for GTAV Enhanced: ox_inventory (Overextended) with the Lime Scripts rework, the DelPerroSands theme and a self status panel'
 
 dependencies {
     '/server:6116',

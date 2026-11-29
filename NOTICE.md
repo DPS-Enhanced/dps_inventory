@@ -31,7 +31,9 @@ Every change to a stock function is listed in [README-backpack-utility.md](./REA
 
 ### DPS Inventory
 
-This copy is a further modified version, distributed at https://github.com/DaemonAlex/dps-inventory under the same GPL-3.0-or-later license. It starts from the Lime Scripts rework above (as of 30 October 2026) and changes the following:
+This copy is a further modified version, distributed at https://github.com/DPS-Enhanced/dps_inventory under the same GPL-3.0-or-later license. It starts from the Lime Scripts rework above (as of 30 October 2026) and changes the following:
+
+- The version for FiveM for GTAV Enhanced, modified November 2026: the DPS item list and its loader (`data/items.lua`, `data/items_dps.lua`, `data/items_legacy.lua`), item animation presets (`data/animations.lua`), two hand-carried bags (`modules/items/containers.lua`), and a status panel that reads injuries from the `dps_core` resource (`modules/status/client.lua`).
 
 - A sixth web UI theme, `delperro` (`web/src/styles/delperro.scss`), registered in `web/src/main.tsx`, `web/src/utils/uistyle.ts`, `web/src/components/inventory/InventoryChrome.tsx`, `client.lua` and `locales/en.json`, and made the default in `init.lua`. Modified by DaemonAlex for DelPerroSands, November 2026.
 - The changes of ox_inventory 2.48.0 and 2.48.1 applied on top of the rework's 2.47.9 base (12 files, unchanged from upstream). Copyright of those changes remains with the ox_inventory authors.
