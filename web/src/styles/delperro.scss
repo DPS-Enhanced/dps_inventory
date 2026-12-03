@@ -32,8 +32,8 @@ $edge: #ff8a3d;
 $label: 'Barlow Condensed', 'Roboto Condensed', sans-serif;
 $tide: cubic-bezier(0.16, 0.8, 0.3, 1);
 
-// A panel is opaque so the orange foot under it cannot show through the navy.
-$panel: #0c1726;
+// A panel is the look's haze for a pane that holds things to read: the game shows through a little.
+$panel: rgb(8 16 28 / 0.82);
 $floatFill: #0c1726;
 $pad: r(11);
 
@@ -84,12 +84,23 @@ $pad: r(11);
   // ring sits two pixels lower in orange, so only its foot shows.
   .inventory-grid-wrapper,
   .player-utility-wrapper {
+    position: relative;
     border-radius: r(4);
     background: $panel;
-    box-shadow:
-      0 0 0 $pad $panel,
-      0 2px 0 $pad $edge,
-      0 r(10) r(30) $pad rgb(0 0 0 / 0.35);
+    box-shadow: 0 0 0 $pad $panel;
+
+    // the orange foot: its own piece under the card, so it never shows through the haze
+    &::after {
+      content: '';
+      position: absolute;
+      left: -$pad;
+      right: -$pad;
+      bottom: -$pad;
+      height: r(14);
+      border-radius: 0 0 r(12) r(12);
+      box-shadow: inset 0 -2px 0 0 $edge;
+      pointer-events: none;
+    }
   }
 
   // ------------------------------------------------------------ type
@@ -101,15 +112,31 @@ $pad: r(11);
     color: $cream;
   }
 
-  // the small amber line above a title, the way every DPS screen names what you are looking at
+  // The mark that starts every DPS title: a small upright block in the fill colours.
+  .section-header .section-title {
+    display: inline-flex;
+    align-items: center;
+
+    &::before {
+      content: '';
+      flex: none;
+      width: r(6);
+      height: r(26);
+      margin-right: r(10);
+      border-radius: r(3);
+      background: linear-gradient(180deg, $fillFrom, $edge);
+    }
+  }
+
+  // the small amber line above a title, the way every DPS screen names what you are looking at.
+  // It carries no mark of its own: the mark belongs to the title under it.
   .eyebrow {
     @include label(r(12.5), 600, 0.2em);
+    padding-left: r(16);
     color: $fillFrom;
 
     &::before {
-      border-radius: 0;
-      background: $edge;
-      box-shadow: none;
+      display: none;
     }
   }
 
@@ -382,9 +409,10 @@ $pad: r(11);
     font-size: r(18);
     letter-spacing: 0.02em;
 
-    // dirty money keeps its red
+    // A price is cream: orange is kept for a level, the edge, the title mark, the key to press and
+    // one lead choice. Dirty money keeps its red.
     &:not([data-currency='black_money']) {
-      color: $fillFrom;
+      color: $cream;
     }
   }
 
