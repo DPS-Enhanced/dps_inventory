@@ -8,6 +8,7 @@ import { useIntersection } from '../../hooks/useIntersection';
 import { ChevronDownIcon, WeightIcon } from '../utils/icons/TablerIcons';
 import { weightTone } from '../utils/SegmentedBar';
 import SectionHead from './SectionHead';
+import { Locale } from '../../store/locale';
 
 const PAGE_SIZE = 30;
 
@@ -112,6 +113,17 @@ const InventoryGrid: React.FC<Props> = ({ inventory, title, eyebrow, rows, maxRo
           />
         ))}
       </div>
+      {/* The DPS Look's weight: a block under the pane whose fill is how full it is. Only that
+          theme draws it; the others keep the thin bar in the head. */}
+      {hasWeight && !collapsed && (
+        <div className="weight-block" data-tone={weightTone(weightPercent)}>
+          <span className="weight-block-fill" style={{ width: `${Math.min(100, weightPercent)}%` }} />
+          <span className="weight-block-what">{Locale.ui_weight || 'Weight'}</span>
+          <span className="weight-block-number">
+            {formatKg(weight)} / {formatKg(inventory.maxWeight!)} kg
+          </span>
+        </div>
+      )}
       {hint && !collapsed && <p className="hint section-hint">{hint}</p>}
     </div>
   );

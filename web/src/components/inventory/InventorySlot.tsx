@@ -26,6 +26,7 @@ import { closeTooltip, openTooltip } from '../../store/tooltip';
 import { openContextMenu } from '../../store/contextMenu';
 import { useMergeRefs } from '@floating-ui/react';
 import { playSound } from '../../utils/sound';
+import { Items } from '../../store/items';
 
 interface SlotProps {
   inventoryId: Inventory['id'];
@@ -243,6 +244,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
               </span>
             )}
           </div>
+          {/* The item's name under its picture. Only the DPS Look draws it; the other themes keep
+              the name in the tooltip. */}
+          <span className="item-slot-name">{item.metadata?.label || Items[item.name]?.label || item.name}</span>
         </div>
       )}
     </div>
