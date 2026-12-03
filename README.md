@@ -65,7 +65,7 @@ From the Lime Scripts rework:
 
 From DelPerroSands:
 
-- **The `delperro` theme**: navy panels, one orange outline, cream text, square corners, no glow.
+- **The `delperro` theme**: the DPS Look. Cream on navy, amber running to orange for anything that fills, Barlow Condensed labels, no outlines and no glow.
   It is the default theme here.
 - **A self status panel**: under the body figure, meters for health, armour, food, water and
   stress, and a short list of what is wrong with you. Injured limbs light up on the figure and
