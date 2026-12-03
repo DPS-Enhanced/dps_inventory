@@ -27,7 +27,7 @@ const THEMES: Array<{ id: UiStyle; label: () => string; description: () => strin
   {
     id: 'delperro',
     label: () => Locale.ui_theme_delperro || 'DelPerroSands',
-    description: () => Locale.ui_theme_delperro_hint || 'Navy panels, one orange outline',
+    description: () => Locale.ui_theme_delperro_hint || 'The DPS Look: cream on navy, amber to orange',
   },
   {
     id: 'glass',

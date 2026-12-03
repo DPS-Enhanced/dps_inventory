@@ -1,291 +1,859 @@
 @use 'tokens' as *;
 @use 'upright' as *;
 
-// inventory:uistyle "delperro": the DelPerroSands look. Navy panels, one orange outline, cream
-// text. Orange is kept for the outline, the hovered slot, the active control and the main
-// button; nothing glows. Square corners throughout. Built on the shared upright structure
-// (see _upright.scss), starting from the midnight theme.
-// Palette: navy #0e1a2b / #152539 / #1b2e45, line #2b4057, cream #f2ead9, orange #ff7a45.
+// inventory:uistyle "delperro": the DPS Look's Inventory part.
+//
+// The look is the published "DPS Look" page. This file follows its Inventory part, and its
+// Title, Card, Button, Form, Progress and KeyHint parts for everything round the slots. The
+// values are the look's own: do not change one here without changing the look first.
+//
+//   The game is the picture. Nothing dims it and no pane boxes the slots in.
+//   Each pane has the title every DPS menu has: the orange mark, the small line, the title.
+//   Slots are joined, like cards: a gap of two, round only at the outer corners of the grid.
+//   A slot that holds something has the orange edge. An empty slot has none, and sits back.
+//   The slot in focus is lit cream. That is the only way focus is shown.
+//   The name is under the picture. The count is top right, in the number face.
+//   A quick slot shows its key on the orange square: the key to press.
+//   Wear is a thin level along the bottom of the slot, in place of the edge.
+//   Weight is a block under the pane whose fill is how full it is.
+//   Rarity colours are left out on purpose.
+//
+// Orange has five jobs and no others: a level, the edge, the title mark, the key to press, and
+// one lead choice. Here the lead choice is Pay.
 
-// navy 14 26 43, navy2 21 37 57, navy3 27 46 69 (written out below: Sass will not take a list inside rgb())
-$line: #2b4057;
-$cream: #f2ead9;
-$dim: #a8b8c9;
-$ink: #1b1206;
-
-$floatFill: rgb(14 26 43 / 0.97);
-$rim: $line;
-$rimStrong: rgb(var(--accent) / 0.9);
-$control: rgb(21 37 57 / 0.9);
-$controlHover: rgb(27 46 69 / 0.95);
-$well: rgb(21 37 57 / 0.9);
-$price: #ffb08a;
-
-@mixin primary {
-  color: $ink;
-  background: rgb(var(--accent));
-  box-shadow: none;
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 600;
+  src: url('../fonts/BarlowCondensed-SemiBoldItalic.woff2') format('woff2');
 }
 
-@mixin float {
-  background: $floatFill;
-  box-shadow:
-    inset 0 0 0 2px $rimStrong,
-    0 r(20) r(50) rgb(0 0 0 / 0.5);
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: italic;
+  font-weight: 700;
+  src: url('../fonts/BarlowCondensed-BoldItalic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Unbounded';
+  font-style: normal;
+  font-weight: 200 900;
+  src: url('../fonts/Unbounded-Variable.woff2') format('woff2');
+}
+
+// The look's tokens.
+$cream: #f2ead9;
+$creamDim: rgb(242 234 217 / 0.72);
+$creamFaint: rgb(242 234 217 / 0.16);
+$navy: #0e1a2b;
+$haze: rgb(8 16 28 / 0.62);
+$hazePane: rgb(8 16 28 / 0.74);
+$hazeEmpty: rgb(8 16 28 / 0.4);
+$fillFrom: #ffc24a;
+$edge: #ff8a3d;
+$low: #ff5c8a;
+$critical: #e5383b;
+$fill: linear-gradient(90deg, $fillFrom, $edge);
+$edgeLine: inset 0 -2px 0 0 $edge;
+$label: 'Barlow Condensed', 'Roboto Condensed', sans-serif;
+$number: 'Unbounded', 'Roboto Condensed', sans-serif;
+$tide: cubic-bezier(0.16, 0.8, 0.3, 1);
+$join: 2px;
+$corner: r(11);
+$cornerPhoto: r(8);
+$cornerTag: r(5);
+$lift: drop-shadow(0 2px 8px rgb(0 0 0 / 0.35));
+$wordShadow: 0 1px 6px rgb(0 0 0 / 0.7);
+
+// Joined slots are four wider than the shared size, so five of them with a gap of two fill the
+// same column the other themes fill with a gap of seven.
+$slotJ: calc(#{$slotW} + #{r(4)});
+
+@mixin label($size, $weight: 700, $spacing: 0.03em) {
+  font-family: $label;
+  font-style: italic;
+  font-weight: $weight;
+  font-size: $size;
+  letter-spacing: $spacing;
+  text-transform: uppercase;
+}
+
+// The lit state: the thing in focus, and a setting that is on.
+@mixin lit {
+  color: $navy;
+  background: $cream;
+}
+
+// A block that stands alone: a button, a key hint, the weight.
+@mixin block {
+  border: 0;
+  border-radius: $corner;
+  background: $haze;
+  box-shadow: $edgeLine;
+  color: $cream;
+}
+
+// A box that holds words to read: the tooltip, a menu, the cart.
+@mixin box {
+  border: 0;
+  border-radius: $corner;
+  background: $hazePane;
+  box-shadow: $edgeLine;
+  filter: $lift;
+}
+
+// Parts only this theme draws. The other themes leave them out.
+.item-slot-name,
+.weight-block {
+  display: none;
 }
 
 :root[data-uistyle='delperro'] {
-  // the theme's own accent: DelPerroSands orange in place of lime
-  --accent: 255 122 69;
-  --drop: 255 122 69;
+  --accent: 255 138 61;
+  --drop: 255 194 74;
+  // a pane here carries a weight block under its slots, so the panes sit closer to keep a
+  // column the height the screen allows
+  --section-gap: #{r(14)};
   color: $cream;
 
-  @include upright($radius: r(2), $radiusCard: r(2), $radiusControl: r(2));
+  @include upright($radius: r(8), $radiusCard: r(11), $radiusControl: r(8));
   @include glossy-bars;
 
-  // A plain dark navy wash behind the columns: no sky, no stars, no glow.
+  // The game is the picture: nothing is drawn behind the panes.
   .inventory-backdrop {
-    background: linear-gradient(180deg, rgb(8 15 26 / 0.82) 0%, rgb(6 12 21 / 0.88) 100%);
-    box-shadow: inset 0 0 r(240) r(60) rgb(3 7 13 / 0.6);
+    background: none;
+    box-shadow: none;
 
     &::before {
       display: none;
     }
   }
 
-  // The look's signature: each column is a navy panel with one orange outline.
-  // Drawn as two rings outside the box (navy fill, then the orange line) so the panel keeps the
-  // exact size the shared layout gives it: padding here would push the columns out of line.
   .inventory-grid-wrapper,
   .player-utility-wrapper {
-    background: rgb(14 26 43 / 0.93);
-    box-shadow:
-      0 0 0 r(11) rgb(14 26 43 / 0.93),
-      0 0 0 calc(#{r(11)} + 2px) rgb(var(--accent));
+    background: none;
+    box-shadow: none;
   }
 
-  .section-header .section-title,
-  .drawer-title {
-    color: $cream;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+  // ------------------------------------------------------------ title
+
+  // The mark stands beside the small line and the title, the height of both.
+  .section-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: r(14);
+    row-gap: 0;
+    align-content: end;
+    text-shadow: $wordShadow;
+
+    &::before {
+      content: '';
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      align-self: center;
+      width: r(8);
+      height: r(40);
+      border-radius: r(3);
+      background: linear-gradient(180deg, $fillFrom, $edge);
+    }
+
+    > * {
+      grid-column: 2;
+    }
+
+    // the level under a title moves to the weight block under the pane
+    .section-bar,
+    .section-rule {
+      display: none;
+    }
   }
 
-  .hint,
-  .field-label,
-  .item-slot-label {
-    color: $dim;
-  }
+  .eyebrow {
+    @include label(r(17), 600, 0.2em);
+    margin: 0;
+    line-height: 1.2;
+    color: $fillFrom;
 
-  // ------------------------------------------------------------ type
+    &::before {
+      display: none;
+    }
+  }
 
   .section-header .section-title,
   .drawer-title,
-  .item-card-name,
-  .tooltip-name {
-    font-family: $display;
-    font-weight: 700;
-    letter-spacing: 0.01em;
+  .section-heading .section-heading-title {
+    @include label(r(28));
+    line-height: 1.05;
+    color: $cream;
   }
 
-  .eyebrow::before {
-    box-shadow: none;
+  // the weight is read off its block, so the head does not repeat it
+  .section-header .section-weight[data-tone] {
+    display: none;
   }
 
-  // ------------------------------------------------------------ controls
+  .section-header .section-weight {
+    font-family: $number;
+    font-size: r(11);
+    font-weight: 800;
+    letter-spacing: 0;
+    color: $cream;
 
-  .keycap {
-    color: $ink;
-    background: rgb(var(--accent));
-    box-shadow: none;
-  }
-
-  .tab {
-    background: $control;
-    box-shadow: inset 0 0 0 1px $rim;
-
-    &:hover {
-      background: $controlHover;
+    .unit {
+      @include label(r(12), 600, 0.12em);
     }
   }
 
-  .tab-active,
-  .tab-active:hover {
-    @include primary;
+  .inventory-grid-collapse-button {
+    color: $cream;
   }
 
-  .field {
-    background: $well;
-    box-shadow: inset 0 0 0 1px $line;
-
-    &:focus {
-      box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.6);
-    }
+  .field-label,
+  .section-header .section-tag {
+    @include label(r(15), 600, 0.08em);
+    color: $creamDim;
+    text-shadow: $wordShadow;
   }
 
-  .toolbar-search {
-    background: $well;
-    box-shadow: inset 0 0 0 1px $rim;
-
-    &:focus-within {
-      box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.6);
-    }
-  }
-
-  .toolbar-button {
-    background: $control;
-    box-shadow: inset 0 0 0 1px $rim;
-
-    &:hover {
-      background: $controlHover;
-    }
-
-    &[data-active='true'] {
-      @include primary;
-    }
+  .hint {
+    color: $cream;
+    text-shadow: $wordShadow;
   }
 
   // ------------------------------------------------------------ slots
 
-  // a flat navy tile with a thin line; orange only when hovered or dropped on
+  // One joined block: a gap of two, round only at the outer corners of the grid.
+  .inventory-grid-container {
+    grid-template-columns: repeat($gridCols, $slotJ);
+    gap: $join;
+    border-radius: $corner;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .inventory-grid-wrapper[data-sizing='fixed'] .inventory-grid-container {
+    height: calc(var(--grid-rows) * #{$slotH} + (var(--grid-rows) - 1) * #{$join});
+  }
+
+  .inventory-grid-wrapper[data-sizing='grow'] .inventory-grid-container {
+    max-height: calc(var(--grid-max-rows, 7) * #{$slotH} + (var(--grid-max-rows, 7) - 1) * #{$join});
+  }
+
+  // An empty slot has no edge and sits back. A slot that holds something is haze with the edge.
   .inventory-slot {
-    border: 1px solid $line;
+    border: 0;
     border-radius: 0;
-    background-color: rgb(21 37 57 / 0.9);
+    background-color: $hazeEmpty;
     background-image: none;
     box-shadow: none;
+    color: $cream;
     transition:
-      border-color 120ms ease-out,
-      box-shadow 120ms ease-out,
-      background-color 120ms ease-out,
+      background-color 180ms linear,
+      color 180ms linear,
       opacity 150ms ease-out;
 
     &[data-filled='true'] {
-      background-color: rgb(27 46 69 / 0.92);
+      background-color: $haze;
       background-image: none;
-      border-color: $line;
+      box-shadow: $edgeLine;
     }
 
+    // Lit, not tinted: the slot the pointer is on.
     &[data-filled='true']:hover {
-      border-color: rgb(var(--accent));
-      box-shadow: inset 0 0 0 1px rgb(var(--accent));
+      background-color: $cream;
+      color: $navy;
     }
 
+    // where a dragged item would land
     &[data-over='true'] {
-      background-color: rgb(var(--drop) / 0.14);
-      border-color: rgb(var(--drop));
+      background-color: rgb(var(--drop) / 0.34);
     }
   }
 
-  // uncommon and up: a thin tint in the rarity colour, no glow
+  // rarity colours are left out on purpose
   .inventory-slot[data-filled='true'][data-rarity]:not([data-rarity='common']) {
-    background-image: linear-gradient(180deg, rgb(var(--rarity-rgb) / 0.16), transparent 60%);
-    box-shadow: none;
+    background-image: none;
+    box-shadow: $edgeLine;
   }
 
-  // rarity: a small glowing dot in the corner
   .inventory-slot[data-filled='true']::after {
-    left: r(8);
-    bottom: r(8);
-    width: r(6);
-    height: r(6);
-    border-radius: 0;
-    background: var(--rarity);
-    box-shadow: none;
+    display: none;
   }
 
-  .inventory-slot[data-filled='true'][data-rarity='common']::after {
-    opacity: 0.35;
+  // the picture sits above the name
+  .item-slot-image {
+    inset: r(10) r(16) r(24);
+  }
+
+  // the name: one line, capitals, cut with three dots
+  .item-slot-name {
+    display: block;
+    position: absolute;
+    left: r(6);
+    right: r(6);
+    bottom: r(7);
+    overflow: hidden;
+    @include label(r(13), 700, 0.04em);
+    line-height: 1;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+    pointer-events: none;
+  }
+
+  // the count: top right, in the number face
+  .item-slot-footer {
+    padding: 0;
+  }
+
+  .item-slot-count {
+    position: absolute;
+    top: r(6);
+    right: r(6);
+    font-family: $number;
+    font-size: r(10);
+    font-weight: 800;
+    line-height: 1;
+    color: inherit;
+    text-shadow: none;
+
+    .item-slot-count-x {
+      display: none;
+    }
+  }
+
+  .item-slot-price {
+    font-family: $number;
+    font-size: r(10);
+    font-weight: 800;
+    color: inherit;
+    text-shadow: none;
+  }
+
+  // A quick slot's key, on the orange square: the key to press.
+  .slot-badge,
+  .inventory-slot[data-filled='true'] .slot-badge {
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: r(20);
+    height: r(20);
+    border-bottom-right-radius: $cornerTag;
+    background: $fill;
+    color: $navy;
+    font-family: 'Inter', sans-serif;
+    font-size: r(11);
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  // Wear: a thin level along the bottom of the slot, in place of the edge.
+  .item-slot-durability {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    flex: none;
+    max-width: none;
+    height: $join;
+    margin: 0;
+    border-radius: 0;
+    background: #3b4250;
     box-shadow: none;
+
+    &::after {
+      border-radius: 0;
+      background: $edge;
+      box-shadow: none;
+    }
+
+    &[data-tone='danger']::after {
+      background: $critical;
+    }
+  }
+
+  // ------------------------------------------------------------ weight
+
+  // A progress block under the pane: the fill is how full it is.
+  .weight-block {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: r(30);
+    margin-top: r(-2);
+    padding: 0 r(16);
+    overflow: hidden;
+    @include block;
+
+    .weight-block-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: $fill;
+      transition: width 300ms ease-out;
+    }
+
+    // navy with a light halo, so the word reads on the fill and on the haze the fill has not
+    // reached yet: the same answer the HUD's status strip uses
+    .weight-block-what {
+      position: relative;
+      @include label(r(15));
+      color: $navy;
+      text-shadow:
+        0 0 r(5) rgb(242 234 217 / 0.75),
+        0 0 r(2) rgb(242 234 217 / 0.75);
+    }
+
+    .weight-block-number {
+      position: relative;
+      font-family: $number;
+      font-size: r(12);
+      font-weight: 800;
+      color: $cream;
+    }
+
+    &[data-tone='warning'] .weight-block-fill {
+      background: linear-gradient(90deg, $edge, $low);
+    }
+
+    &[data-tone='danger'] .weight-block-fill {
+      background: $critical;
+    }
+  }
+
+  // ------------------------------------------------------------ what you wear
+
+  // a worn slot stands alone, so all four of its corners are soft
+  .player-utility-wrapper .inventory-slot,
+  .player-utility-slot {
+    border-radius: $corner;
+  }
+
+  // The quick slots are one joined row, like a row of the grid.
+  .player-utility-quick .player-utility-row {
+    gap: $join;
+    border-radius: $corner;
+    overflow: hidden;
+
+    .player-utility-slot,
+    .inventory-slot {
+      width: $slotJ;
+      border-radius: 0;
+    }
+  }
+
+  // The same row on the HUD, when the inventory is closed.
+  .hotbar-row {
+    gap: $join;
+  }
+
+  .hotbar-item-slot {
+    border-radius: 0;
+
+    &:first-child {
+      border-top-left-radius: $corner;
+      border-bottom-left-radius: $corner;
+    }
+
+    &:last-child {
+      border-top-right-radius: $corner;
+      border-bottom-right-radius: $corner;
+    }
+  }
+
+  .player-utility-placeholder span,
+  .item-slot-label {
+    @include label(r(13), 700, 0.04em);
+    color: $creamDim;
+  }
+
+  // The body's meters fill the way every level does. Low and critical keep their own colours.
+  .player-status-vital-head {
+    @include label(r(13), 600, 0.12em);
+    color: $cream;
+    text-shadow: $wordShadow;
+
+    b {
+      font-family: $number;
+      font-size: r(10);
+      font-style: normal;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+  }
+
+  .player-status-vital:not([data-level='1']):not([data-level='2']) {
+    --status: 242 234 217;
+
+    .player-status-bar i {
+      background: $fill;
+    }
+  }
+
+  .player-status-vital[data-level='1'] .player-status-bar i {
+    background: linear-gradient(90deg, $edge, $low);
+  }
+
+  .player-status-vital[data-level='2'] .player-status-bar i {
+    background: $critical;
+  }
+
+  .player-status-bar {
+    height: r(5);
+    border-radius: 99px;
+    overflow: hidden;
+    background: $haze;
+  }
+
+  .player-status-line {
+    border-radius: $cornerTag;
+    background: $haze;
+    @include label(r(13), 700, 0.06em);
+
+    &[data-severity='0'] {
+      color: $cream;
+      box-shadow: none;
+    }
+  }
+
+  .segmented-bar {
+    background: $haze;
+    box-shadow: none;
+
+    &::after {
+      background: $fill;
+      box-shadow: none;
+    }
   }
 
   .body-svg-tooltip {
-    @include float;
+    @include box;
   }
 
-  // ------------------------------------------------------------ actions
+  // ------------------------------------------------------------ controls
 
-  .inventory-control .drop-action {
-    background: $control;
-    box-shadow: inset 0 0 0 1px $rim;
+  // The key to press, on the orange square.
+  .keycap {
+    min-width: r(30);
+    height: 100%;
+    padding: 0 r(8);
+    border-radius: 0;
+    background: $fill;
+    box-shadow: none;
+    color: $navy;
+    font-family: 'Inter', sans-serif;
+    font-size: r(12);
+    font-weight: 700;
+  }
 
-    &[data-over='true'] {
-      @include primary;
+  .key-hints {
+    text-shadow: $wordShadow;
+
+    .key-hints-context {
+      color: $cream;
     }
   }
 
+  // A key hint: a block, the key joined to the front of its word.
+  .key-hint {
+    gap: r(12);
+    height: r(30);
+    padding-right: r(14);
+    overflow: hidden;
+    @include block;
+    text-shadow: none;
+
+    .key-hint-keys {
+      gap: $join;
+      height: 100%;
+    }
+
+    .key-hint-plus {
+      display: none;
+    }
+
+    .key-hint-label {
+      @include label(r(15));
+      color: $cream;
+    }
+  }
+
+  // A button: a block that lights when the pointer is on it.
+  .tab,
+  .inventory-control .drop-action {
+    @include block;
+    @include label(r(17));
+    min-height: r(34);
+    transition:
+      background-color 180ms linear,
+      color 180ms linear;
+
+    &:hover {
+      @include lit;
+    }
+  }
+
+  .inventory-control .drop-action[data-over='true'] {
+    @include lit;
+  }
+
   body.inv-dragging .drop-action {
-    background: rgb(var(--accent) / 0.1);
-    box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.4);
+    background: rgb(var(--drop) / 0.3);
+    box-shadow: $edgeLine;
+  }
+
+  .tab-active,
+  .tab-active:hover {
+    @include lit;
+  }
+
+  // A field: the one being typed in takes the orange edge.
+  .field {
+    border-radius: $cornerPhoto;
+    background: $haze;
+    box-shadow: inset 0 -2px 0 0 $creamFaint;
+    color: $cream;
+
+    &:focus {
+      box-shadow: $edgeLine;
+    }
+  }
+
+  .toolbar-search {
+    border-radius: $cornerPhoto;
+    background: $haze;
+    box-shadow: inset 0 -2px 0 0 $creamFaint;
+    color: $creamDim;
+
+    &:focus-within {
+      color: $cream;
+      box-shadow: $edgeLine;
+    }
+  }
+
+  // A filter that is on is lit cream, not orange, so any number can be on at once.
+  .toolbar-button {
+    border-radius: $cornerPhoto;
+    background: $haze;
+    box-shadow: none;
+    color: $cream;
+    transition:
+      background-color 180ms linear,
+      color 180ms linear;
+
+    &:hover {
+      background: rgb(8 16 28 / 0.8);
+    }
+
+    &[data-active='true'] {
+      @include lit;
+    }
   }
 
   // ------------------------------------------------------------ cards (crafting, shop)
 
-  .item-card {
-    border: 1px solid $line;
-    background: rgb(21 37 57 / 0.9);
-    box-shadow: none;
+  // One joined column. The card the pointer is on is lit and slides out.
+  .card-list,
+  .shop-body {
+    gap: $join;
+    padding-right: r(8);
+    scrollbar-width: none;
 
-    &:hover {
-      border-color: rgb(var(--accent));
-      background: rgb(27 46 69 / 0.95);
+    &::-webkit-scrollbar {
+      display: none;
     }
   }
 
-  .card-stepper {
-    background: $well;
-    box-shadow: inset 0 0 0 1px $rim;
+  .item-card {
+    border: 0;
+    border-radius: 0;
+    background: $haze;
+    box-shadow: $edgeLine;
+    color: $cream;
+    transition:
+      background-color 180ms linear,
+      color 180ms linear,
+      transform 220ms $tide;
+
+    &:first-child {
+      border-top-left-radius: $corner;
+      border-top-right-radius: $corner;
+    }
+
+    &:last-child {
+      border-bottom-left-radius: $corner;
+      border-bottom-right-radius: $corner;
+    }
+
+    .inventory-slot,
+    .inventory-slot[data-filled='true'] {
+      border-radius: $cornerPhoto;
+      background-color: $creamFaint;
+      box-shadow: none;
+    }
+
+    // the card already says the name beside the picture
+    .item-slot-name {
+      display: none;
+    }
+
+    .item-slot-image {
+      inset: r(8);
+    }
+
+    &:hover {
+      background: $cream;
+      color: $navy;
+      transform: translateX(r(8));
+
+      .item-card-name,
+      .shop-price,
+      .hint,
+      .item-card-meta,
+      .item-card-meta * {
+        color: $navy;
+      }
+
+      .inventory-slot,
+      .inventory-slot[data-filled='true'] {
+        background-color: rgb(14 26 43 / 0.18);
+        color: $navy;
+      }
+    }
   }
 
-  // spelled out: a nested `.item-card &` here would put .item-card above :root and never match
+  .item-card-name,
+  .tooltip-name,
+  .context-menu-title {
+    @include label(r(22));
+    line-height: 1.1;
+    color: $cream;
+  }
+
+  .card-stepper {
+    border-radius: $cornerTag;
+    background: $creamFaint;
+    box-shadow: none;
+
+    .card-stepper-value {
+      font-family: $number;
+      font-size: r(10);
+      font-weight: 800;
+    }
+  }
+
+  // Add is a tag, not the lead: there is one on every card.
+  .card-action,
   .item-card[data-craftable='true'] .card-action,
   .item-card[data-available='true'] .card-action {
-    @include primary;
+    border-radius: $cornerTag;
+    background: $creamFaint;
+    box-shadow: none;
+    color: $cream;
+    @include label(r(15), 700, 0.08em);
   }
 
-  .shop-price {
-    font-family: $display;
-    font-weight: 700;
+  .item-card:hover .card-action,
+  .item-card:hover .card-stepper {
+    background: $navy;
+    color: $cream;
+  }
 
-    // dirty money keeps its red
+  // A price is a number. It is cream: orange is not for prices. Dirty money keeps its red.
+  .shop-price {
+    font-family: $number;
+    font-size: r(13);
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0;
+
     &:not([data-currency='black_money']) {
-      color: $price;
+      color: $cream;
     }
   }
 
   .shop-checkout {
-    border: 2px solid rgb(var(--accent));
-    background: rgb(14 26 43 / 0.95);
+    @include box;
+  }
+
+  .shop-methods .tab {
+    min-height: 0;
+    border-radius: $cornerTag;
+    background: $creamFaint;
     box-shadow: none;
+    @include label(r(15), 700, 0.08em);
   }
 
+  // The method that is chosen is lit cream.
   .shop-methods .tab[data-active='true'] {
-    color: $cream;
-    background: rgb(var(--accent) / 0.16);
-    box-shadow: inset 0 0 0 1px rgb(var(--accent));
+    @include lit;
   }
 
+  .shop-pay {
+    @include block;
+    @include label(r(17));
+  }
+
+  // Pay is the one lead choice on the screen: the button that carries the fill.
   .shop-pay[data-ready='true'] {
-    @include primary;
+    background: $fill;
+    box-shadow: none;
+    color: $navy;
+
+    .shop-price {
+      color: $navy;
+    }
   }
 
   // ------------------------------------------------------------ tooltip and menus
 
   .tooltip-wrapper {
-    @include float;
+    @include box;
 
     &:not([data-rarity='common']) {
-      background:
-        radial-gradient(ellipse 90% 60% at 0% 0%, rgb(var(--rarity-rgb) / 0.2), transparent 70%),
-        $floatFill;
+      background: $hazePane;
     }
   }
 
-  .context-menu-list {
-    @include float;
+  .context-menu-list,
+  .settings-popover {
+    @include box;
   }
 
-  .settings-popover {
-    background: $floatFill;
+  .context-menu-item {
+    @include label(r(17));
+    color: $cream;
+    transition:
+      background-color 180ms linear,
+      color 180ms linear;
+
+    &:hover,
+    &:focus,
+    &[data-open] {
+      @include lit;
+      box-shadow: none;
+    }
+  }
+
+  .context-menu-item.context-menu-tile {
+    &:hover,
+    &:focus {
+      @include lit;
+      box-shadow: none;
+    }
+
+    &[data-tone='danger']:hover,
+    &[data-tone='danger']:focus {
+      background: $critical;
+      color: $cream;
+      box-shadow: none;
+    }
   }
 }
