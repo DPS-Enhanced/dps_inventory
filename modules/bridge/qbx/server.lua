@@ -70,8 +70,9 @@ function server.syncInventory(inv)
     local player = QBX:GetPlayer(inv.id)
     player.Functions.SetPlayerData('items', inv.items)
 
-    for account, amount in pairs(accounts) do
-        account = account == 'money' and 'cash' or account
+    -- Lua 5.5: a loop's own variable cannot be assigned to, so the Qbox name gets its own.
+    for item, amount in pairs(accounts) do
+        local account = item == 'money' and 'cash' or item
         if player.Functions.GetMoney(account) ~= amount then
             player.Functions.SetMoney(account, amount, ('Sync %s with inventory'):format(account))
         end
