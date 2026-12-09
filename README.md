@@ -87,6 +87,28 @@ From DelPerroSands:
   brings in the upstream fixes of those releases, including the checks that reject a
   client-supplied vehicle inventory id.
 
+## Item details
+
+The DelPerroSands theme shows more on each slot, and a card when you point at an item. The
+pictures are from the browser preview, not the game.
+
+**On the slot.** What the stack weighs is top left. The line along the bottom is the level:
+orange when fresh or in good repair, pink under half, red when nearly gone.
+
+![Slots with weight and levels](docs/item-details-slots.png)
+
+**The item card, on food.** The small line says what it is and where. "Fresh until" gives the
+day, the time and how long is left.
+
+![The item card on food](docs/item-card-food.png)
+
+**The item card, on a weapon.** Wear, ammo and the serial number. The `SN` tag on the slot
+says the item has a serial number.
+
+![The item card on a weapon](docs/item-card-weapon.png)
+
+An item goes off when it has a `degrade` time, in minutes, in the item list.
+
 ## What DelPerroSands changed
 
 Kept short on purpose, so updates stay easy. Every change is one of these:
