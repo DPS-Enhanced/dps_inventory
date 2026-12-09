@@ -132,7 +132,35 @@ debugData([
             metadata: { id: 'BPK123456DEMO', rarity: 'legendary' },
           },
           { slot: 55, name: 'armour', weight: 3000, count: 1, metadata: { durability: 64, rarity: 'epic' } },
-          { slot: 57, name: 'WEAPON_PISTOL', weight: 1100, count: 1, metadata: { durability: 91, ammo: 12, rarity: 'rare' } },
+          {
+            slot: 57,
+            name: 'WEAPON_PISTOL',
+            weight: 1100,
+            count: 1,
+            metadata: { durability: 91, ammo: 12, rarity: 'rare', serial: '482913ABC104857' },
+          },
+          // food that goes off: one fresh, one low, one nearly gone
+          {
+            slot: 7,
+            name: 'burger',
+            weight: 600,
+            count: 2,
+            metadata: { degrade: 4320, durability: Math.floor(Date.now() / 1000) + 4320 * 60 * 0.85 },
+          },
+          {
+            slot: 8,
+            name: 'sandwich',
+            weight: 300,
+            count: 1,
+            metadata: { degrade: 1440, durability: Math.floor(Date.now() / 1000) + 1440 * 60 * 0.3 },
+          },
+          {
+            slot: 9,
+            name: 'mustard',
+            weight: 1500,
+            count: 3,
+            metadata: { degrade: 600, durability: Math.floor(Date.now() / 1000) + 600 * 60 * 0.12 },
+          },
           { slot: 58, name: 'bandage', weight: 120, count: 3 },
           {
             slot: 1,

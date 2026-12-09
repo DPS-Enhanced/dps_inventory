@@ -9,6 +9,7 @@ import {
   canCraftItem,
   canMoveBetweenSlots,
   canPurchaseItem,
+  formatWeight,
   getItemRarity,
   getItemUrl,
   getSlotHotkey,
@@ -182,6 +183,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
       data-unavailable={unavailable}
       data-dimmed={dimmed}
       data-rarity={rarity}
+      data-keyed={hotkey !== undefined}
       style={{ opacity: isDragging ? 0.35 : undefined }}
     >
       {item?.name && (
@@ -247,6 +249,13 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
           {/* The item's name under its picture. Only the DPS Look draws it; the other themes keep
               the name in the tooltip. */}
           <span className="item-slot-name">{item.metadata?.label || Items[item.name]?.label || item.name}</span>
+          {/* What the stack weighs, and a tag for a serial number. Only the DPS Look draws them. */}
+          {inventoryType !== 'shop' && inventoryType !== 'crafting' && item.weight > 0 && (
+            <span className="item-slot-weight">{formatWeight(item.weight)}</span>
+          )}
+          {inventoryType !== 'shop' && inventoryType !== 'crafting' && item.metadata?.serial && (
+            <span className="item-slot-tag">{Locale.ui_tag_serial || 'SN'}</span>
+          )}
         </div>
       )}
     </div>

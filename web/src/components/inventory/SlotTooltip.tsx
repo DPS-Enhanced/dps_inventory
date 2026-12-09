@@ -5,6 +5,7 @@ import { Locale } from '../../store/locale';
 import { useAppSelector } from '../../store';
 import { ClockIcon } from '../utils/icons/TablerIcons';
 import {
+  formatFreshUntil,
   formatWeight,
   getInventoryKind,
   getItemRarity,
@@ -49,6 +50,9 @@ const SlotTooltip: React.ForwardRefRenderFunction<
   const name = item.metadata?.label || itemData?.label || item.name;
   const rarity = getItemRarity(item);
   const tier = getRarityTier(rarity);
+  // An item that goes off carries the time it is gone, in seconds, where a worn item carries a percent.
+  const freshUntil =
+    item.metadata?.degrade && item.metadata.durability > 100 ? formatFreshUntil(item.metadata.durability) : undefined;
 
   const extraMetadata = additionalMetadata.filter(
     (data: { metadata: string; value: string }) => item.metadata && item.metadata[data.metadata]
@@ -103,10 +107,15 @@ const SlotTooltip: React.ForwardRefRenderFunction<
         <div className="tooltip-status">
           {item.durability !== undefined && (
             <div className="tooltip-durability">
-              <div className="tooltip-status-row">
-                <span className="field-label">{Locale.ui_durability || 'Durability'}</span>
-                <span className="tooltip-status-value mono">{padCount(Math.trunc(item.durability))}%</span>
-              </div>
+              {freshUntil ? (
+                <StatusRow label={Locale.ui_fresh_until || 'Fresh until'} mono>
+                  {freshUntil}
+                </StatusRow>
+              ) : (
+                <StatusRow label={Locale.ui_durability || 'Durability'} mono>
+                  {padCount(Math.trunc(item.durability))}%
+                </StatusRow>
+              )}
               <SegmentedBar percent={item.durability} segments={20} tone={durabilityTone(item.durability)} />
             </div>
           )}

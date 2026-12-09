@@ -67,6 +67,12 @@ From DelPerroSands:
 
 - **The `delperro` theme**: the DPS Look. Cream on navy, amber running to orange for anything that fills, Barlow Condensed labels, no outlines and no glow.
   It is the default theme here.
+- **Item details on the slot** (DelPerroSands theme): what the stack weighs, top left; an `SN`
+  tag on an item with a serial number; and one level along the bottom for wear and for food
+  that goes off, which deepens when low and turns red when nearly gone.
+- **The item card** (DelPerroSands theme): point at an item to see its kind, where it is, its
+  weight, and rows for what it carries: fresh until (a day, a time and how long is left), wear,
+  ammo and serial number. Rarity is not shown.
 - **A self status panel**: under the body figure, meters for health, armour, food, water and
   stress, and a short list of what is wrong with you. Injured limbs light up on the figure and
   name the injury when you point at them. See "The status panel" below.
@@ -88,6 +94,8 @@ Kept short on purpose, so updates stay easy. Every change is one of these:
 | File | Change |
 |---|---|
 | `web/src/styles/delperro.scss` | New. The DelPerroSands theme. |
+| `web/src/components/inventory/InventorySlot.tsx` | The item's name, the stack's weight and the `SN` tag on a slot. Only the DelPerroSands theme shows them. |
+| `web/src/components/inventory/SlotTooltip.tsx`, `web/src/helpers/index.ts` | The "Fresh until" row for an item that goes off. |
 | `web/src/main.tsx` | Imports the theme. |
 | `web/src/utils/uistyle.ts` | Adds `delperro` to the theme list. |
 | `web/src/components/inventory/InventoryChrome.tsx` | Adds the theme to the settings menu. |
@@ -284,10 +292,12 @@ The colours are at the top of `web/src/styles/delperro.scss`:
 
 | Colour | Value | Used for |
 |---|---|---|
-| Navy | `#0e1a2b`, `#152539`, `#1b2e45` | Panels, slots, filled slots |
-| Line | `#2b4057` | Slot and control borders |
-| Cream | `#f2ead9` | Text |
-| Orange | `#ff7a45` | The panel outline, the hovered slot, the active control, the main button |
+| Haze | `rgb(8 16 28 / 0.62)` | The back of a filled slot and of every block. The game shows through |
+| Cream | `#f2ead9` | Text, and the slot the pointer is on |
+| Navy | `#0e1a2b` | Words on cream and on a fill |
+| Fill | `#ffc24a` to `#ff8a3d` | Anything that fills, the edge under a block, the title mark, the key to press |
+| Low | `#ff5c8a` | A level under half |
+| Critical | `#e5383b` | A level nearly gone |
 
 To change the look, edit that file and build again. To preview a theme in a browser without the
 game, run `npm start` in `web/` and open the page with `?uistyle=delperro`.
