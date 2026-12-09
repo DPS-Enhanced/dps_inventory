@@ -14,7 +14,10 @@
 //   The slot in focus is lit cream. That is the only way focus is shown.
 //   The name is under the picture. The count is top right, in the number face.
 //   A quick slot shows its key on the orange square: the key to press.
-//   Wear is a thin level along the bottom of the slot, in place of the edge.
+//   Wear is a thin level along the bottom of the slot, in place of the edge. Food that goes
+//   off uses the same level.
+//   What a stack weighs is top left, small. A tag is one quiet word under the count.
+//   The item card is the look's info card: small line, name, rows, one quiet line.
 //   Weight is a block under the pane whose fill is how full it is.
 //   Rarity colours are left out on purpose.
 //
@@ -105,6 +108,8 @@ $slotJ: calc(#{$slotW} + #{r(4)});
 
 // Parts only this theme draws. The other themes leave them out.
 .item-slot-name,
+.item-slot-weight,
+.item-slot-tag,
 .weight-block {
   display: none;
 }
@@ -374,9 +379,52 @@ $slotJ: calc(#{$slotW} + #{r(4)});
       box-shadow: none;
     }
 
+    // the level's three states: normal, low, critical. Food that goes off reads the same way.
+    &[data-tone='warning']::after {
+      background: $low;
+    }
+
     &[data-tone='danger']::after {
       background: $critical;
     }
+  }
+
+  // What the stack weighs: top left, small, in the number face. It moves over for a quick key.
+  .item-slot-weight {
+    display: block;
+    position: absolute;
+    top: r(7);
+    left: r(6);
+    font-family: $number;
+    font-size: r(8);
+    font-weight: 600;
+    line-height: 1;
+    color: inherit;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+
+  .inventory-slot[data-keyed='true'] .item-slot-weight {
+    left: r(25);
+  }
+
+  // A tag: one word, quiet. SN is a serial number.
+  .item-slot-tag {
+    display: block;
+    position: absolute;
+    top: r(21);
+    right: r(5);
+    padding: r(2) r(5);
+    border-radius: $cornerTag;
+    background: $creamFaint;
+    @include label(r(11), 700, 0.08em);
+    line-height: 1;
+    color: inherit;
+    pointer-events: none;
+  }
+
+  .inventory-slot[data-filled='true']:hover .item-slot-tag {
+    background: rgb(14 26 43 / 0.18);
   }
 
   // ------------------------------------------------------------ weight
@@ -814,11 +862,76 @@ $slotJ: calc(#{$slotW} + #{r(4)});
 
   // ------------------------------------------------------------ tooltip and menus
 
+  // The item card: the look's info card. A title with its small line, rows of a label and a
+  // value, then one quiet line. Rarity is left out on purpose.
   .tooltip-wrapper {
     @include box;
+    width: r(280);
+    padding: r(14) r(16);
+    color: $cream;
 
     &:not([data-rarity='common']) {
       background: $hazePane;
+    }
+
+    .tooltip-rarity {
+      display: none;
+    }
+
+    .tooltip-eyebrow-row {
+      @include label(r(14), 600, 0.16em);
+      color: $fillFrom;
+
+      .tooltip-kind,
+      .tooltip-context {
+        color: $fillFrom;
+      }
+
+      .dim-slash {
+        color: $creamDim;
+      }
+
+      .tooltip-meta {
+        font-family: $number;
+        font-size: r(10);
+        font-style: normal;
+        font-weight: 800;
+        color: $cream;
+      }
+    }
+
+    .tooltip-name .slash {
+      display: none;
+    }
+
+    .tooltip-count {
+      font-family: $number;
+      font-size: r(11);
+      font-weight: 800;
+      color: $cream;
+    }
+
+    .tooltip-status {
+      order: 2;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+
+    .tooltip-status-value {
+      color: $cream;
+
+      &.mono {
+        font-family: $number;
+        font-size: r(10);
+        font-weight: 800;
+      }
+    }
+
+    .tooltip-description {
+      order: 3;
+      color: $creamDim;
     }
   }
 

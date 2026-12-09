@@ -256,7 +256,25 @@ export const formatWeight = (grams: number) =>
     ? `${(grams / 1000).toLocaleString('en-us', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg`
     : `${grams.toLocaleString('en-us')} g`;
 
-export const padCount = (n: number) => String(n).padStart(2, '0');
+// When an item that goes off is gone: the day and time, then how long is left.
+export const formatFreshUntil = (expires: number, now: number = Date.now() / 1000) => {
+  const left = expires - now;
+  if (left <= 0) return Locale.ui_spoiled || 'Spoiled';
+
+  const when = new Date(expires * 1000);
+  const day = when.toLocaleDateString('en-us', { weekday: 'short' });
+  const time = when.toLocaleTimeString('en-us', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const span =
+    left >= 172800
+      ? `${Math.floor(left / 86400)} ${Locale.ui_days || 'days'}`
+      : left >= 7200
+        ? `${Math.floor(left / 3600)} ${Locale.ui_hours || 'hr'}`
+        : `${Math.max(1, Math.floor(left / 60))} ${Locale.ui_minutes || 'min'}`;
+
+  return `${day} ${time} · ${span}`;
+};
+
+export const padCount =(n: number) => String(n).padStart(2, '0');
 
 export const getItemLabel = (item: SlotWithItem) => item.metadata?.label || Items[item.name]?.label || item.name;
 
