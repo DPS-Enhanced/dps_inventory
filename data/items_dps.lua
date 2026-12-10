@@ -11,7 +11,7 @@
 -- Automatic, no list needed: an item whose `export` points at a resource that is not on this
 -- server is held, and loads by itself the day that resource is installed.
 
-return {
+local rules = {
     -- Always loaded, whatever the lists below say.
     keep = {
         cocacola = true, cocomilk = true, coconut = true, seaweed = true, crackpipe = true,
@@ -40,13 +40,9 @@ return {
 
     hold = {
         names = {
-            -- Mechanic (was jg-mechanic)
-            'nitrous_bottle', 'nitrous_install_kit', 'empty_nitrous_bottle', 'turbocharger',
-            'tunerchip', 'stancing_kit', 'respray_kit', 'drift_tuning_kit', 'extras_kit',
-            'tyre_smoke_kit', 'tyre_replacement', 'clutch_replacement', 'brakepad_replacement',
-            'cosmetic_part', 'performance_part', 'suspension_parts', 'spark_plug', 'air_filter',
-            'engine_oil', 'manual_gearbox', 'vehicle_wheels', 'mechanic_tablet', 'v8engine',
-            'lighting_controller',
+            -- Mechanic. jg-mechanic is on the server again (2026-12-04), so its 40 items load.
+            -- These two are old names it no longer uses.
+            'tunerchip', 'v8engine',
             -- Drugs (was rcore_drugs and others)
             'oxy', 'perc15', 'ephedrine', 'pseudoephedrine', 'pseudoephedrine_boxes',
             'rolling_paper', 'empty_baggies', 'chemical_agent', 'coolant_canister', 'fertilizer',
@@ -89,6 +85,8 @@ return {
 
     -- New on the Enhanced server.
     add = {
+        ['home_camera'] = { label = 'Home Camera', weight = 500, stack = true, close = true, description = 'A door camera. Fit it at the front door of a home you own.', client = { image = 'cctv_camera.png' } },
+
         ['phone_black'] = {
             label = 'Black Phone',
             weight = 190,
@@ -109,5 +107,60 @@ return {
         ['tablet_purple'] = { label = 'Purple Tablet', weight = 700, stack = false, close = true, description = 'A tablet. Everything your phone does, except calls.', client = { image = 'tablet_purple.png' }, server = { export = 'sd-tablet.useTablet_purple' } },
         ['tablet_red'] = { label = 'Red Tablet', weight = 700, stack = false, close = true, description = 'A tablet. Everything your phone does, except calls.', client = { image = 'tablet_red.png' }, server = { export = 'sd-tablet.useTablet_red' } },
         ['tablet_yellow'] = { label = 'Yellow Tablet', weight = 700, stack = false, close = true, description = 'A tablet. Everything your phone does, except calls.', client = { image = 'tablet_yellow.png' }, server = { export = 'sd-tablet.useTablet_yellow' } },
+
+        -- dps_vehiclekeys: a key to one vehicle. The plate it opens is written on each key, so
+        -- keys do not stack. Whoever holds it can lock, unlock and drive that vehicle.
+        ['vehiclekey'] = {
+            label = 'Vehicle key',
+            weight = 20,
+            stack = false,
+            close = true,
+            description = 'A key to a vehicle. Whoever holds it can drive.',
+            client = { image = 'vehiclekey.png' },
+        },
+
+        -- jg-mechanic: the seven items that do something when used. The old list has them as
+        -- plain items, so they are given here with the event jg-mechanic listens for. The other
+        -- 33 mechanic items are parts, and load from the old list as they are.
+        ['mechanic_tablet'] = { label = 'Mechanic Tablet', weight = 1000, stack = false, close = true, description = 'The workshop tablet: orders, servicing and tuning.', client = { event = 'jg-mechanic:client:use-tablet' } },
+        ['lighting_controller'] = { label = 'Lighting Controller', weight = 100, close = true, description = 'Sets a vehicle\'s neons and headlight colour.', client = { event = 'jg-mechanic:client:show-lighting-controller' } },
+        ['stancing_kit'] = { label = 'Stancing Kit', weight = 100, close = true, description = 'Sets a vehicle\'s stance.', client = { event = 'jg-mechanic:client:show-stancer-kit' } },
+        ['nitrous_bottle'] = { label = 'Nitrous Bottle', weight = 1000, close = true, description = 'A full bottle of nitrous.', client = { event = 'jg-mechanic:client:use-nitrous-bottle' } },
+        ['cleaning_kit'] = { label = 'Cleaning Kit', weight = 1000, close = true, description = 'Cleans a vehicle.', client = { event = 'jg-mechanic:client:clean-vehicle' } },
+        ['repair_kit'] = { label = 'Repair Kit', weight = 1000, close = true, description = 'Gets a broken vehicle moving again.', client = { event = 'jg-mechanic:client:repair-vehicle' } },
+        ['duct_tape'] = { label = 'Duct Tape', weight = 100, close = true, description = 'A rough roadside repair.', client = { event = 'jg-mechanic:client:use-duct-tape' } },
+
+        -- wasabi_banking 2.0.2: the old list has the receipt as a plain item; Wasabi opens it with
+        -- its own export. bankcard needs nothing here: the old list already wires it to Wasabi.
+        ['transactionsreceipt'] = { label = 'Transaction Receipt', weight = 1, stack = false, close = true, consume = 0, description = 'A receipt for a transaction.', server = { export = 'wasabi_banking.transactionsreceipt' } },
+
+        -- qs-jobcenter: opens the applications a boss has to answer.
+        ['boss_tablet'] = { label = 'Boss Tablet', weight = 500, stack = false, close = true, description = 'A special tablet for managing job applications and employee communications.' },
+
+        -- qs-drugs-creator: its item list, as Quasar's install page gives it for ox_inventory.
+        -- lockpick and black_money load from the old list.
+        ['weed'] = { label = 'Marijuana', weight = 10, stack = true },
+        ['weed_packaged'] = { label = 'Packaged Marijuana', weight = 10, stack = true },
+        ['cocaine'] = { label = 'Cocaine', weight = 10, stack = true },
+        ['cocaine_cut'] = { label = 'Cut Cocaine', weight = 10, stack = true },
+        ['cocaine_packaged'] = { label = 'Packaged Cocaine', weight = 10, stack = true },
+        ['chemicals'] = { label = 'Chemicals', weight = 10, stack = true },
+        ['meth'] = { label = 'Methamphetamine', weight = 10, stack = true },
+        ['meth_packaged'] = { label = 'Packaged Methamphetamine', weight = 10, stack = true },
+        ['sorted_money'] = { label = 'Sorted Money', weight = 10, stack = true },
+        ['package_money'] = { label = 'Packaged Money', weight = 10, stack = true },
+        ['police_stormram'] = { label = 'Stormram', weight = 18000, stack = true },
     },
 }
+
+-- Quasar job packs. Each pack ships its own ox_inventory item list. Copy that file in unchanged
+-- as data/items_quasar_<pack>.lua and name the pack in server.cfg:
+--   setr dps:itemPacks "garbage,newspaper,miner"
+-- A pack update is then one file swap, and Quasar's files stay out of this repository.
+for pack in GetConvar('dps:itemPacks', ''):gmatch('[%w_]+') do
+    for name, item in pairs(lib.load('data.items_quasar_' .. pack) or {}) do
+        rules.add[name] = item
+    end
+end
+
+return rules
