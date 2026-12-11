@@ -129,7 +129,7 @@ Kept short on purpose, so updates stay easy. Every change is one of these:
 | `web/src/index.scss`, `web/src/styles/outline.scss` | Styles for the status panel. |
 | `modules/items/server.lua` | A bag that was a stock container keeps its contents when it becomes a backpack. |
 | `modules/items/containers.lua` | Adds the briefcase and the paramedic bag as hand-carried bags. |
-| `data/items.lua`, `data/items_dps.lua`, `data/items_legacy.lua` | The DPS item list and its rules. |
+| `data/items.lua`, `data/items_dps.lua`, `data/items_legacy.lua` | The DPS item list and its rules. A script pack's own item file can be dropped in as `data/items_quasar_<pack>.lua` and switched on with `setr dps:itemPacks "garbage,newspaper,miner"` in `server.cfg`, set before `ensure ox_inventory`. |
 | `data/animations.lua` | Eating, drinking and smoking presets for items. |
 | `tools/categorise.py`, `tools/shrink_images.py` | New. Item list and picture tools. |
 | `setup/delperrosands.example.cfg` | New. An example of the settings. |
