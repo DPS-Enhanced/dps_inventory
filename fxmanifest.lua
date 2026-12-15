@@ -4,7 +4,7 @@ lua54 'yes'
 game 'gta5'
 name 'ox_inventory'
 author 'Overextended'
-version '2.48.1'
+version '2.48.3'
 repository 'https://github.com/DPS-Enhanced/dps_inventory'
 description 'DPS Inventory for FiveM for GTAV Enhanced: ox_inventory (Overextended) with the Lime Scripts rework, the DelPerroSands theme and a self status panel'
 

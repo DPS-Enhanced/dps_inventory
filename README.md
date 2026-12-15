@@ -10,7 +10,7 @@ It is [ox_inventory](https://github.com/overextended/ox_inventory) by Overextend
 screen), plus a sixth theme in the DelPerroSands colours and a self status panel that shows
 your own health and injuries on the inventory screen.
 
-**Based on:** ox_inventory 2.48.1 and the Lime Scripts rework as of 30 October 2026.
+**Based on:** ox_inventory 2.48.3 and the Lime Scripts rework as of 30 October 2026.
 
 **Status:** running on the DPS Enhanced test server since 28 November 2026. Tested in game: the
 screen, moving items, worn bags, vests and shops. Not yet tried on Enhanced: 3D weapon inspection.
@@ -26,7 +26,7 @@ bag, quick slots, a shop cart, and under the body figure: health, food, water, s
 injuries. A player should not need a separate HUD or a typed command to know they are bleeding.
 
 It is a drop-in for ox_inventory. Every export, event, hook and item definition that works with
-ox_inventory 2.48.1 works here, so scripts written for ox_inventory need no changes.
+ox_inventory 2.48.3 works here, so scripts written for ox_inventory need no changes.
 
 ## Credits
 
@@ -37,7 +37,7 @@ This project exists because of other people's work. All of it is theirs unless l
 |---|---|---|
 | [ox_inventory](https://github.com/overextended/ox_inventory): the inventory itself, its item, weapon, shop, stash and vehicle systems, its security model and its web screen | [Linden](https://github.com/thelindat), [Luke](https://github.com/LukeWasTakenn), [Dunak](https://github.com/dunak-debug) and the Overextended contributors | GPL-3.0-or-later |
 | [Ox Inventory Rework](https://github.com/Squidward97/ox_inventory-Lime-Scripts-Rework): equipment and utility slots, backpacks, armour plates, 3D inspection, the shop cart with card payments, the redesigned screen and its five themes | Lime Scripts ([Squidward97](https://github.com/Squidward97)) and contributors | GPL-3.0-or-later |
-| DelPerroSands theme, the self status panel, the carry-over for old bags, the item tools, the merge up to ox_inventory 2.48.1, and this documentation | [DaemonAlex](https://github.com/DaemonAlex), for DelPerroSands | GPL-3.0-or-later |
+| DelPerroSands theme, the self status panel, the carry-over for old bags, the item tools, the merge up to ox_inventory 2.48.3, and this documentation | [DaemonAlex](https://github.com/DaemonAlex), for DelPerroSands | GPL-3.0-or-later |
 
 If this is useful to you, the people to thank are the ox_inventory authors
 ([sponsor Linden](https://ko-fi.com/thelindat)) and Lime Scripts.
@@ -86,6 +86,11 @@ From DelPerroSands:
 - ox_inventory 2.48.0 and 2.48.1 applied on top of the rework, which was built on 2.47.9. That
   brings in the upstream fixes of those releases, including the checks that reject a
   client-supplied vehicle inventory id.
+- ox_inventory 2.48.2 applied the same way: three Lua files unchanged, and its fix for item
+  pictures carried into four screen files by hand.
+- ox_inventory 2.48.3 (Lua 5.5 in the framework bridges): three client bridge files applied. The
+  Qbox server bridge already had the same fix here. In the ox_core bridge the release dropped
+  the sign flip for hunger and thirst; it is kept here.
 
 ## Item details
 

@@ -7,7 +7,7 @@ This project sits on two others. Each can move on without the other:
 | [overextended/ox_inventory](https://github.com/overextended/ox_inventory) | The inventory | As a patch between two release tags (Part 1) |
 | [Squidward97/ox_inventory-Lime-Scripts-Rework](https://github.com/Squidward97/ox_inventory-Lime-Scripts-Rework) | The rework | As a normal merge (Part 2) |
 
-**Now based on:** ox_inventory **2.48.1**. Lime Scripts rework as of **30 October 2026**.
+**Now based on:** ox_inventory **2.48.3**. Lime Scripts rework as of **30 October 2026**.
 Change this line every time you update, so the next person knows where to start from.
 
 Why two methods: the rework's repository was not made as a GitHub fork of ox_inventory, so the two

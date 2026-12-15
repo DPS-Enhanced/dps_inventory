@@ -49,7 +49,11 @@ const InventoryHotbar: React.FC = () => {
               {item?.name && (
                 <div
                   className="item-slot-image"
-                  style={{ backgroundImage: `url(${getItemUrl(item as SlotWithItem) || 'none'})` }}
+                  style={{
+                    backgroundImage: getItemUrl(item as SlotWithItem)
+                      ? `url(${getItemUrl(item as SlotWithItem)})`
+                      : 'none',
+                  }}
                 />
               )}
               <span className="slot-badge">{hotkeyForSlot(item.slot)}</span>

@@ -152,7 +152,7 @@ const SlotTooltip: React.ForwardRefRenderFunction<
           <ul className="tooltip-ingredients divided">
             {ingredients.map(([ingredient, count]) => (
               <li className="tooltip-ingredient" key={`ingredient-${ingredient}`}>
-                <img src={ingredient ? getItemUrl(ingredient) : 'none'} alt="" />
+                <img src={getItemUrl(ingredient)} alt="" />
                 <span className="tooltip-ingredient-name">{Items[ingredient]?.label || ingredient}</span>
                 <span className="tooltip-ingredient-count">
                   {count >= 1 ? `×${padCount(count)}` : count === 0 ? Locale.ui_tool || 'Tool' : `${count * 100}%`}

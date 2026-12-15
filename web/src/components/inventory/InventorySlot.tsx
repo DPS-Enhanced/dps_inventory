@@ -67,7 +67,7 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
             name: item.name,
             slot: item.slot,
           },
-          image: item?.name && `url(${getItemUrl(item) || 'none'}`,
+          image: item?.name && `url(${getItemUrl(item)})`,
         };
       },
       // let go anywhere that isn't a valid slot
@@ -189,7 +189,9 @@ const InventorySlot: React.ForwardRefRenderFunction<HTMLDivElement, SlotProps> =
       {item?.name && (
         <div
           className="item-slot-image"
-          style={{ backgroundImage: `url(${getItemUrl(item as SlotWithItem) || 'none'})` }}
+          style={{
+            backgroundImage: getItemUrl(item as SlotWithItem) ? `url(${getItemUrl(item as SlotWithItem)})` : 'none',
+          }}
         />
       )}
       {hotkey !== undefined && <span className="slot-badge">{hotkey}</span>}
