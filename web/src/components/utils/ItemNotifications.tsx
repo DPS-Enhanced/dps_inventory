@@ -35,7 +35,7 @@ const ItemNotification = React.forwardRef(
         <div
           className="inventory-slot item-notification-item-box"
           data-filled
-          style={{ backgroundImage: `url(${getItemUrl(slotItem) || 'none'}` }}
+          style={{ backgroundImage: getItemUrl(slotItem) ? `url(${getItemUrl(slotItem)})` : 'none' }}
         >
           <div className="item-slot-wrapper">
             <span />
